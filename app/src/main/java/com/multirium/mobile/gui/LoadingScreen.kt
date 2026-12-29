@@ -62,3 +62,7 @@ class LoadingScreen : GUIWrapper {
             screen.root = root
             screen.binding =
                 GameLoadScreenBinding.inflate(LayoutInflater.from(activity), root, false)
+            return screen
+        }
+    }
+}
