@@ -3,6 +3,7 @@ package com.multirium.mobile.gui.network;
 import android.util.Log;
 import android.widget.FrameLayout;
 import com.multirium.mobile.core.Samp;
+import com.multirium.mobile.gui.BattlePassGui;
 import org.json.JSONObject;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
