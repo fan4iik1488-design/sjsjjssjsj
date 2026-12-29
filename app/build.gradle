@@ -28,6 +28,7 @@ android {
     }
 
     packagingOptions {
+        pickFirsts += ['**/*.so']
         jniLibs {
             excludes += ['META-INF/*']
         }
