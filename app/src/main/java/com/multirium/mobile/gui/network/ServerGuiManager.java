@@ -12,7 +12,7 @@ import java.util.HashMap;
 
 /** Server GUI protocol, independent of the local loading-screen GUIManager. UI thread only. */
 public final class ServerGuiManager {
-    public static final int NOTIFICATION = 13, SPAWN_SELECTION = 50, WORLD_STATUS = 51, OIL_GAME = 52, OIL_EARNINGS = 53, VEHICLE_RADIAL = 54, INVENTORY = 55, DONATE = 56, CURRENT_TASK = 57, PHONE = 58, DEALER = 59, TUNING = 60, TUNE_PHYSICS = 61, STYLING = 62, STYLE_VISUAL = 63, WHEELS = 64, WHEEL_VISUAL = 65, CLOTHES_SHOP = 66, CONVENIENCE_SHOP = 67, AUTOHUB = 68, FUEL = 69, NPC_DIALOG = 70, FURNITURE = 71, PLAYER_INTERACTION = 72, INJURY = 74, PLAYER_STATE = 200, MAX_JSON = 2048;
+    public static final int NOTIFICATION = 13, SPAWN_SELECTION = 50, WORLD_STATUS = 51, OIL_GAME = 52, OIL_EARNINGS = 53, VEHICLE_RADIAL = 54, INVENTORY = 55, DONATE = 56, CURRENT_TASK = 57, PHONE = 58, DEALER = 59, TUNING = 60, TUNE_PHYSICS = 61, STYLING = 62, STYLE_VISUAL = 63, WHEELS = 64, WHEEL_VISUAL = 65, CLOTHES_SHOP = 66, CONVENIENCE_SHOP = 67, AUTOHUB = 68, FUEL = 69, NPC_DIALOG = 70, FURNITURE = 71, PLAYER_INTERACTION = 72, BATTLE_PASS = 73, INJURY = 74, PLAYER_STATE = 200, MAX_JSON = 2048;
     private static final Charset CP1251 = Charset.forName("windows-1251");
     private final Samp activity;
     private final HashMap<Integer, Screen> screens = new HashMap<>();
@@ -29,6 +29,7 @@ public final class ServerGuiManager {
         register(NPC_DIALOG, new NpcDialogGui(activity, root, this));
         register(FURNITURE, new FurnitureGui(activity, root, this));
         register(PLAYER_INTERACTION,new PlayerInteractionGui(activity,root,this));
+        register(BATTLE_PASS, new BattlePassGui(activity, root, this));
         register(INJURY,new InjuryGui(activity,root,this));
         register(WORLD_STATUS, new WorldStatusGui(activity));
         register(PLAYER_STATE, new Screen() {
@@ -61,7 +62,7 @@ public final class ServerGuiManager {
         register(CURRENT_TASK, new Screen() {
             public void show(JSONObject data) { update(data); }
             public void update(JSONObject data) { if (activity.mHudManager != null) activity.mHudManager.updateCurrentTask(data.optInt("id"), data.optString("title"), data.optInt("earned"), data.optInt("target")); }
-            public void close(JSONObject data) { if (activity.mHudManager != null) activity.mHudManager.updateCurrentTask(1000, 1000); }
+            public void close(JSONObject data) { if (activity.mHudManager != null) activity.mHudManager.resetCurrentTask(); }
             public void reset() { if (activity.mHudManager != null) activity.mHudManager.resetCurrentTask(); }
         });
     }
