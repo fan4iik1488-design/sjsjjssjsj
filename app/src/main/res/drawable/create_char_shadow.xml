@@ -5,6 +5,6 @@
     android:viewportWidth="1920"
     android:viewportHeight="238">
     <path
-        android:fillColor="@drawable/_create_char_shadow__0_res_0x7f070707"
+        android:fillColor="#FF000000"
         android:pathData="M0,0h1920v238h-1920z"/>
 </vector>

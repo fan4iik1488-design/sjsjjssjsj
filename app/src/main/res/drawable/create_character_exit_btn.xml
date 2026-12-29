@@ -5,13 +5,13 @@
     android:viewportWidth="259"
     android:viewportHeight="144">
     <path
-        android:fillColor="@drawable/_create_character_exit_btn__0_res_0x7f070707"
+        android:fillColor="#FF000000"
         android:pathData="M0.02 0h258.96v119.8c0 13.36-10.83 24.2-24.2 24.2H24.23c-13.37 0-24.2-10.84-24.2-24.2V0Z"/>
     <path
-        android:fillColor="@drawable/_create_character_exit_btn__1_res_0x7f070707"
+        android:fillColor="#FF000000"
         android:pathData="M258.98 119.8V-96.42c0-0.88-0.72-1.6-1.6-1.6-0.88 0-1.6 0.72-1.6 1.6l0.64 213.66c0 14.52-9.38 24.27-24.2 24.27H18.21c-0.69 0-1.25 0.56-1.25 1.25 0 0.68 0.56 1.24 1.25 1.24h216.57c13.37 0 24.2-10.84 24.2-24.2Z"/>
     <path
-        android:fillColor="@drawable/_create_character_exit_btn__2_res_0x7f070707"
+        android:fillColor="#FF000000"
         android:pathData="M0.02 119.8V-96.42c0-0.88 0.72-1.6 1.6-1.6 0.89 0 1.6 0.72 1.6 1.6L2.58 117.25c0 14.52 9.38 24.27 24.2 24.27H240.8c0.68 0 1.24 0.56 1.24 1.25 0 0.68-0.56 1.24-1.24 1.24H24.22c-13.36 0-24.2-10.84-24.2-24.2Z"/>
     <path
         android:fillColor="#ffffffff"
