@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<com.multirium.mobile.launcher.LrScaledLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="ltr" android:background="@drawable/crimson_background" android:clickable="true" android:focusableInTouchMode="true" android:clipChildren="true">
+  <com.multirium.mobile.gui.util.RingProgressView android:id="@+id/loading_ring" android:layout_width="240px" android:layout_height="240px" android:layout_gravity="center" />
+  <TextView android:id="@+id/loadingPercent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="0%" android:textSize="52px" android:textColor="#FFFFFFFF" android:fontFamily="@font/visby_round_cf_extra_bold" />
+  <TextView android:id="@+id/gameStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:translationY="190px" android:text="Загрузка игры..." android:textSize="34px" android:textColor="#99FFFFFF" android:fontFamily="@font/visby_round_cf_extra_bold" />
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:translationY="300px" android:gravity="center" android:text="В СЛУЧАЕ ОШИБКИ\nОБРАТИТЕСЬ В ТЕХ ПОДДЕРЖКУ" android:textSize="38px" android:textColor="#FFFFFFFF" android:fontFamily="@font/visby_round_cf_extra_bold" />
+</com.multirium.mobile.launcher.LrScaledLayout>
