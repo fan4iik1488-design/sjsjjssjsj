@@ -196,7 +196,28 @@ public class Speedometr {
         });
     }
 
-    public void updateSpeed(int speed) {
+    private FigmaGauge figma;
+
+    private FigmaGauge gauge() {
+        if (figma != null) return figma;
+        android.view.ViewGroup root = (android.view.ViewGroup) binding.getRoot();
+        figma = new FigmaGauge(root.getContext());
+        float dp = root.getResources().getDisplayMetrics().density;
+        android.widget.FrameLayout holder = new android.widget.FrameLayout(root.getContext());
+        holder.addView(figma, new android.widget.FrameLayout.LayoutParams((int) (220 * dp), (int) (76 * dp),
+                android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL));
+        root.addView(holder, new android.view.ViewGroup.LayoutParams(-1, -1));
+        hideOld(binding.lrVehiclePanel);
+        return figma;
+    }
+
+    private void hideOld(android.view.View v) {
+        if (v instanceof android.widget.ProgressBar || v == binding.speed) v.setAlpha(0f);
+        else if (v instanceof android.view.ViewGroup)
+            for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) hideOld(((android.view.ViewGroup) v).getChildAt(i));
+    }
+
+    public void updateSpeed(int speed) { gauge().speed = speed; gauge().invalidate();
         activity.runOnUiThread(() -> {
             binding.speed.setText(Integer.toString(speed));
             old.oldSpeedValue.setText(Integer.toString(speed));
@@ -205,7 +226,7 @@ public class Speedometr {
         });
     }
 
-    public void update(int fuel, int hp, int engine, int light, int lock, boolean startRequired) {
+    public void update(int fuel, int hp, int engine, int light, int lock, boolean startRequired) { gauge().fuel = fuel; gauge().hp = hp; gauge().invalidate();
         activity.runOnUiThread(() -> {
             int visibility = startRequired ? View.VISIBLE : View.GONE;
             if (binding.engineStart.getVisibility() != visibility) binding.engineStart.setVisibility(visibility);
@@ -231,7 +252,7 @@ public class Speedometr {
 
     // Optional: call from the real vehicle mileage source when it becomes available.
     // No fake odometer value and no new JNI entry point.
-    public void updateMileage(long mileage) {
+    public void updateMileage(long mileage) { gauge().mileage = mileage; gauge().invalidate();
         activity.runOnUiThread(() -> {
             if (lastMileage == mileage) return;
             lastMileage = mileage;

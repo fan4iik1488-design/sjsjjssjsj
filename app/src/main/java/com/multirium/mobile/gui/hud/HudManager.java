@@ -88,10 +88,11 @@ public class HudManager {
         // Only the player panel changes. Task, server info, debug and quick actions stay shared.
         binding.hudMain.addView(old.getRoot(), 1, new androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(-1, -1));
         old.getRoot().setVisibility(View.GONE);
+        binding.hudMain.post(() -> HudEditor.attach(binding.hudMain));
         old.oldPhoneButton.setEnabled(true);
         old.oldPhoneButton.setAlpha(1f);
         old.oldPhoneButton.setOnClickListener(v -> Samp.getInstance().requestPhone());
-        binding.phoneButton.setOnClickListener(v -> Samp.getInstance().requestPhone());
+        binding.phoneButton.setVisibility(View.GONE);
         binding.tabletBtn.setContentDescription("Открыть планшет");
         binding.tabletBtn.setOnClickListener(v -> com.multirium.mobile.gui.TabletDialog.show(v.getContext()));
         old.oldMenuBg.setOnClickListener(v -> Samp.getInstance().toggleQuickMenu());
@@ -387,7 +388,7 @@ public class HudManager {
         if (!oldSelected) releaseVoice();
         binding.lrPlayerPanel.setVisibility(oldSelected ? View.INVISIBLE : View.VISIBLE);
         old.getRoot().setVisibility(View.GONE);
-        binding.phoneButton.setVisibility(oldSelected ? View.GONE : View.VISIBLE);
+        binding.phoneButton.setVisibility(View.GONE);
         binding.lrQuickPanel.setVisibility(oldSelected ? View.INVISIBLE : View.VISIBLE);
         updatePanelScale();
         setupRadarPosition();

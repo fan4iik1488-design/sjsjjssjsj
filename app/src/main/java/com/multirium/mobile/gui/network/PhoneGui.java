@@ -40,7 +40,17 @@ final class PhoneGui implements ServerGuiManager.Screen {
  private void icon(FrameLayout p,String key,String desc,int x,int y,int w,int ht,Runnable run){ImageView v=image(key);v.setContentDescription(desc);pos(p,v,x,y,w,ht);if(run!=null)v.setOnClickListener(vv->run.run());}
  private void button(FrameLayout p,String s,int x,int y,int w,int ht,int color,Runnable r){TextView v=t(s,17);v.setBackground(bg(color,13));pos(p,v,x,y,w,ht);v.setOnClickListener(q->r.run());}
  private void toast(String s){if(s!=null&&!s.isEmpty())manager.notifyLocal(s,6);}
- public void show(JSONObject d){read(d);if(root.getWidth()<=0||root.getHeight()<=0){root.post(()->{if(root.getWidth()>0&&root.getHeight()>0)open();});return;}open();}
+ private static PhoneGui last;
+ public static int startPage=2;
+ /** Действия приложений телефона, вызываемые с планшета. */
+ public static void launch(com.nvidia.devtech.NvEventQueueActivity act,String code){
+  if(code.equals("#music")){act.toggleMusicPlayer();return;}
+  int n=Integer.parseInt(code.substring(2));
+  if(code.charAt(1)=='a'&&last!=null){last.send(n,0,"");return;}
+  if(code.charAt(1)=='p')startPage=n;
+  act.sendCommand("/phone".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+ }
+ public void show(JSONObject d){last=this;read(d);if(root.getWidth()<=0||root.getHeight()<=0){root.post(()->{if(root.getWidth()>0&&root.getHeight()>0)open();});return;}open();}
  private void read(JSONObject d){number=d.optInt("number");air=d.optInt("air")==1;money=d.optInt("money");lc=d.optInt("lc");level=d.optInt("level");minutes=d.optInt("minutes");yesterday=d.optInt("yesterday");week=d.optInt("week");xp=d.optInt("xp");maxXp=d.optInt("maxXp",100);state=d.optInt("state");peer=d.optInt("peer");}
  public void update(JSONObject d){String kind=d.optString("type");switch(kind){
   case "status":read(d);if(overlay!=null&&(page==2||page==3))render();updateTray();break;
@@ -57,7 +67,7 @@ final class PhoneGui implements ServerGuiManager.Screen {
   case "new_sms":toast("SMS от "+fmt(d.optInt("number")));if(overlay!=null&&page==4)send(9,0,"");break;
   case "notice":manager.notifyLocal(d.optString("text"),3);break;case "error":manager.notifyLocal(d.optString("text"),2);break;
  }}
- private void open(){if(overlay!=null){render();return;}scale=Math.min(root.getWidth()/1330f,root.getHeight()/640f);page=2;overlay=new FrameLayout(a);overlay.setBackgroundColor(0x70000000);overlay.setClickable(true);overlay.setFocusableInTouchMode(true);root.addView(overlay,new FrameLayout.LayoutParams(-1,-1));panel=new FrameLayout(a);panel.setClickable(true);root.getWidth();overlay.addView(panel,new FrameLayout.LayoutParams(px(1212),px(547),Gravity.CENTER));ImageView x=image("button_exit");FrameLayout.LayoutParams xp=new FrameLayout.LayoutParams(px(78),px(78),Gravity.TOP|Gravity.RIGHT);xp.topMargin=px(8);xp.rightMargin=px(8);overlay.addView(x,xp);x.setContentDescription("Закрыть телефон");x.setOnClickListener(v->hide());addToggleButton();overlay.bringToFront();overlay.requestFocus();manager.setModalHud(true);render();updateTray();h.removeCallbacks(tick);h.postDelayed(tick,15000);}
+ private void open(){if(overlay!=null){render();return;}scale=Math.min(root.getWidth()/1330f,root.getHeight()/640f);if(startPage==2&&state==0){com.multirium.mobile.gui.TabletDialog.show(a);return;}page=startPage;startPage=2;overlay=new FrameLayout(a);overlay.setBackgroundColor(0x70000000);overlay.setClickable(true);overlay.setFocusableInTouchMode(true);root.addView(overlay,new FrameLayout.LayoutParams(-1,-1));panel=new FrameLayout(a);panel.setClickable(true);root.getWidth();overlay.addView(panel,new FrameLayout.LayoutParams(px(1212),px(547),Gravity.CENTER));ImageView x=image("button_exit");FrameLayout.LayoutParams xp=new FrameLayout.LayoutParams(px(78),px(78),Gravity.TOP|Gravity.RIGHT);xp.topMargin=px(8);xp.rightMargin=px(8);overlay.addView(x,xp);x.setContentDescription("Закрыть телефон");x.setOnClickListener(v->hide());addToggleButton();overlay.bringToFront();overlay.requestFocus();manager.setModalHud(true);render();updateTray();h.removeCallbacks(tick);h.postDelayed(tick,15000);}
  // Копия кнопки телефона на том же месте: повторное нажатие закрывает телефон.
  private void addToggleButton(){if(a.mHudManager==null)return;android.view.View b=a.mHudManager.phoneButtonView();if(b==null||!b.isShown()||b.getWidth()<=0||b.getHeight()<=0)return;android.graphics.Bitmap bm=android.graphics.Bitmap.createBitmap(b.getWidth(),b.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);b.draw(new android.graphics.Canvas(bm));ImageView copy=new ImageView(a);copy.setImageBitmap(bm);copy.setContentDescription("Закрыть телефон");copy.setOnClickListener(v->hide());int[] from=new int[2],base=new int[2];b.getLocationOnScreen(from);root.getLocationOnScreen(base);FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(b.getWidth(),b.getHeight(),Gravity.TOP|Gravity.LEFT);lp.leftMargin=from[0]-base[0];lp.topMargin=from[1]-base[1];overlay.addView(copy,lp);}
  private void select(int p){page=p;render();if(p==0||(p==1&&friends))send(2,0,"");if(p==4)send(9,0,"");}
@@ -65,7 +75,7 @@ final class PhoneGui implements ServerGuiManager.Screen {
  if(page==2){ImageView w=new ImageView(a);w.setImageResource(com.multirium.mobile.R.drawable.cr_tab_wall);w.setScaleType(ImageView.ScaleType.FIT_XY);pos(panel,w,0,0,1212,547);}
  else{View side=new View(a);side.setBackground(bg(0xff2a2a2c,26));pos(panel,side,8,8,598,531);}
  clock=t(time(),18);pos(panel,clock,30,16,70,28);icon(panel,air?"air_mode":"cellular_signal","Сеть",1130,22,22,14,null);icon(panel,"battery","Батарея",1160,20,25,18,null);
- if(page!=2){String[] headers={"Телефон","Контакты","","Настройки","Сообщения"};pos(panel,t(headers[page],22),200,16,220,32);button(panel,"‹ Домой",110,14,100,34,0xff3a3a3c,()->select(2));}
+ if(page!=2){String[] headers={"Телефон","Контакты","","Настройки","Сообщения"};pos(panel,t(headers[page],22),200,16,220,32);button(panel,"‹ Планшет",110,14,100,34,0xff3a3a3c,()->{hide();com.multirium.mobile.gui.TabletDialog.show(a);});}
  if(page==0)dial();else if(page==1)contactPage();else if(page==2)apps();else if(page==3)settings();else messages();
  if(state!=0){String st=state==1?"Вызов…":state==2?"Входящий":"На связи";TextView v=t(st+"  "+fmt(peer),17);v.setBackground(bg(0xf0303032,12));pos(panel,v,300,490,340,42);if(state==2)button(panel,"Принять",650,490,130,42,0xff28ac59,()->send(12,0,""));else if(state==3)button(panel,"Писать",650,490,130,42,0xff28ac59,()->input("Приватный разговор",140,false,msg->{if(!msg.trim().isEmpty()&&java.nio.charset.Charset.forName("windows-1251").newEncoder().canEncode(msg))send(15,0,msg.trim());}));button(panel,"Сброс",790,490,130,42,0xffce443d,()->send(8,0,""));}}
  private void app(String key,String label,int x,int y,Runnable r){if(key.startsWith("cr_")){ImageView v=new ImageView(a);v.setImageResource(a.getResources().getIdentifier(key,"drawable",a.getPackageName()));v.setContentDescription(label);pos(panel,v,x+25,y,72,72);v.setOnClickListener(q->r.run());}else icon(panel,key,label,x+25,y,72,72,r);TextView t2=t(label,15);pos(panel,t2,x,y+78,122,22);t2.setOnClickListener(q->r.run());}

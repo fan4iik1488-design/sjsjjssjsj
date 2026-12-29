@@ -158,14 +158,23 @@ class ServerAuthScreen(private val id: Int, private val payload: String, private
         row.addView(eye,LinearLayout.LayoutParams(px(50),-1));add(parent,row,67,12);secretFields.add(input);return input
     }
     private fun valid(s:String)=s.length in 6..48 && s.all{it.code in 33..126}
+    private var registrationNick=""
     private fun password(content:LinearLayout){
         val form=vertical().apply{background=surface(radius=22);setPadding(px(24),px(22),px(24),px(22))}
         add(content,form,top=26)
+        fun nameField(hint:String)=field(form,hint).apply{inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;transformationMethod=null}
+        val first=if(registering)nameField("Имя (латиницей)") else null
+        val last=if(registering)nameField("Фамилия (латиницей)") else null
         val p=field(form,if(registering)"Придумайте пароль" else "Введите пароль")
         val err=label(when(errorCode){"incorrect"->"Неверный пароль";"format"->"Введите 6–48 символов без пробелов";"mismatch"->"Повторите ввод пароля";"selection"->"Не удалось выбрать одежду. Повторите регистрацию.";"wait"->"Подождите две секунды";else->""},23,0xffff8279.toInt())
         err.visibility=if(err.text.isEmpty())View.GONE else View.VISIBLE
         add(form,err,top=10)
         fun submit(){
+            if(registering){
+                val nick="${first!!.text}_${last!!.text}"
+                if(!Regex("[A-Z][a-z]+_[A-Z][a-z]+").matches(nick)||nick.length>20){err.text="Имя и фамилия: латиницей с большой буквы, вместе до 19 букв";err.visibility=View.VISIBLE;return}
+                registrationNick=nick
+            }
             val a=p.text.toString()
             when {
                 !valid(a)->{err.text="Введите 6–48 символов ASCII без пробелов";err.visibility=View.VISIBLE}
@@ -212,7 +221,7 @@ class ServerAuthScreen(private val id: Int, private val payload: String, private
         val fitting=RegistrationClothesView(activity,sexIndex,list,skinIndex,
             onSelect={index->if(!submitted && step==3)skinIndex=index},
             onBack={goBack()},
-            onConfirm={if(!submitted && page.isShown && step==3 && sexIndex in 0..1 && skinIndex in list.indices && valid(registrationPassword))send(1,-1,"$registrationPassword $registrationConfirmation $sexIndex ${list[skinIndex]}")})
+            onConfirm={if(!submitted && page.isShown && step==3 && sexIndex in 0..1 && skinIndex in list.indices && valid(registrationPassword))send(1,-1,"$registrationPassword $registrationConfirmation $sexIndex ${list[skinIndex]} $registrationNick")})
         page.addView(fitting,FrameLayout.LayoutParams(-1,-1))
     }
     fun goBack(){
