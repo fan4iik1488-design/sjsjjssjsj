@@ -17,7 +17,7 @@ import java.util.*;
 import java.text.SimpleDateFormat;
 
 /** In-game phone, entirely on the Android UI thread. All numbers and messages are server-owned. */
-final class PhoneGui implements ServerGuiManager.Screen {
+public final class PhoneGui implements ServerGuiManager.Screen {
  private final Samp a; private final FrameLayout root; private final ServerGuiManager manager;
  private FrameLayout overlay,panel,tray; private Dialog keyboard;
  private float scale=1; private int page,number,money,lc,level,minutes,yesterday,week,xp,maxXp,state,peer; private boolean air,friends;
@@ -44,7 +44,7 @@ final class PhoneGui implements ServerGuiManager.Screen {
  public static int startPage=2;
  /** Действия приложений телефона, вызываемые с планшета. */
  public static void launch(com.nvidia.devtech.NvEventQueueActivity act,String code){
-  if(code.equals("#music")){act.toggleMusicPlayer();return;}
+  if(code.equals("#music")){if(act instanceof Samp)((Samp)act).toggleMusicPlayer();return;}
   int n=Integer.parseInt(code.substring(2));
   if(code.charAt(1)=='a'&&last!=null){last.send(n,0,"");return;}
   if(code.charAt(1)=='p')startPage=n;
